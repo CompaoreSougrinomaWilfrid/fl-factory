@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Federated learning in a factory</title>
+<meta name="description" content="Twelve motors of a cotton gin learn together to recognise a failing bearing, over an industrial radio network simulated slot by slot. Real vibration recordings, real training, in the browser.">
+<meta name="author" content="Wilfrid Compaoré">
+<meta name="theme-color" content="#F6C719">
+<meta property="og:title" content="Federated learning in a factory">
+<meta property="og:description" content="A fault seen on one motor becomes known to all twelve. Real vibrations, real training, and every radio frame simulated.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://compaoresougrinomawilfrid.github.io/fl-factory/">
+<meta property="og:image" content="https://compaoresougrinomawilfrid.github.io/fl-factory/preview.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="ui/kit.css">
+<link rel="stylesheet" href="ui/page.css">
+</head>
+<body>
+<a class="skip" href="#bench">Skip to the simulation</a>
+
+<header class="yellow">
+  <div class="wrap">
+    <div class="top">
+      <a class="top__name" href="https://compaoresougrinomawilfrid.github.io/projects/">Wilfrid Compaoré</a>
+      <a href="#how">How it works</a>
+      <a href="#numbers">Numbers used</a>
+      <a href="https://github.com/CompaoreSougrinomaWilfrid/fl-factory">Code</a>
+    </div>
+    <div class="intro">
+      <h1>A fault seen on one motor becomes known to all twelve.</h1>
+      <p>A cotton gin, with a vibration sensor on each motor. The sensors learn together to recognise failing bearings, over an industrial radio network, and no recording ever leaves its motor. Start a fault and see who recognises it.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="bench wrap" id="bench" aria-label="The simulation">
+  <div class="stage">
+    <div class="plan" id="plan">
+      <canvas id="floor" aria-hidden="true"></canvas>
+      <button class="gate" id="gate" type="button" aria-pressed="false"><b>Server</b><i id="gate-say"></i></button>
+    </div>
+    <div class="grid">
+      <p class="grid__head"><b id="grid-frame">Slotframe 0</b> <span id="trace">101 slots of 10 ms across, 16 radio channels down.</span></p>
+      <canvas id="cells" role="img" aria-label="Radio slots of the current slotframe, by channel"></canvas>
+      <ul class="legend"><li class="is-ok">received</li><li class="is-lost">not received</li><li class="is-wifi">channels covered by the Wi-Fi network</li></ul>
+    </div>
+  </div>
+
+  <div class="drive">
+    <ol class="steps" id="steps"><li>Broadcast the model</li><li>Train</li><li>Send the updates</li><li>Average</li><li>Test</li></ol>
+    <p class="say" id="say"></p>
+    <div class="drive__keys">
+      <button class="btn" id="play" type="button">Pause</button>
+      <button class="btn btn--line" id="next" type="button">One step</button>
+      <button class="btn btn--line" id="again" type="button">Start over</button>
+      <span id="speed"></span>
+    </div>
+  </div>
+
+  <aside class="inside" id="inside" aria-label="Inside the selected motor"></aside>
+
+  <div class="settings" id="settings"></div>
+</section>
+
+<section class="level" aria-label="Results, round by round">
+  <canvas id="curve" role="img" aria-label="Share of the test recordings diagnosed correctly after each round, and duration of each round"></canvas>
+  <p class="seen" id="curve-say"></p>
+</section>
+
+<section class="yellow tail"><div class="wrap">
+  <h2>What the settings change</h2>
+  <p>Means over 5 runs of 30 rounds, with a Wi-Fi network on channel 6 unless stated otherwise. This table is computed by the command <code>node results.js</code>.</p>
+  <div class="scroll" id="results-table" role="region" aria-label="Results" tabindex="0"><!-- results -->
+<table>
+<thead><tr><th>Setting</th><th>Correct after 30 rounds</th><th>Lowest to highest</th><th>Duration of a round</th><th>Updates used</th><th>Frames not received</th><th>Energy per motor and round</th><th>Busiest motor</th></tr></thead>
+<tbody>
+<tr><td>Default: 8 bits, hopping, Wi-Fi on channel 6</td><td>96.3&nbsp;%</td><td>93.5 to 98.1</td><td>5.5&nbsp;s</td><td>100&nbsp;%</td><td>16&nbsp;%</td><td>11&nbsp;mJ</td><td>30&nbsp;mJ</td></tr>
+<tr><td>32 bits per weight</td><td>96.6&nbsp;%</td><td>92.7 to 98.5</td><td>16.1&nbsp;s</td><td>100&nbsp;%</td><td>16&nbsp;%</td><td>27&nbsp;mJ</td><td>95&nbsp;mJ</td></tr>
+<tr><td>16 bits</td><td>96.3&nbsp;%</td><td>93.3 to 97.7</td><td>9.0&nbsp;s</td><td>100&nbsp;%</td><td>16&nbsp;%</td><td>16&nbsp;mJ</td><td>52&nbsp;mJ</td></tr>
+<tr><td>4 bits</td><td>96.2&nbsp;%</td><td>92.9 to 97.9</td><td>3.8&nbsp;s</td><td>100&nbsp;%</td><td>15&nbsp;%</td><td>8&nbsp;mJ</td><td>19&nbsp;mJ</td></tr>
+<tr><td>2 bits</td><td>95.2&nbsp;%</td><td>90.8 to 98.1</td><td>2.4&nbsp;s</td><td>100&nbsp;%</td><td>14&nbsp;%</td><td>6&nbsp;mJ</td><td>13&nbsp;mJ</td></tr>
+<tr><td>No Wi-Fi network nearby</td><td>96.3&nbsp;%</td><td>93.5 to 98.1</td><td>4.1&nbsp;s</td><td>100&nbsp;%</td><td>1&nbsp;%</td><td>9&nbsp;mJ</td><td>24&nbsp;mJ</td></tr>
+<tr><td>Hopping off</td><td>40.0&nbsp;%</td><td>39.8 to 40.0</td><td>4.2&nbsp;s</td><td>13&nbsp;%</td><td>37&nbsp;%</td><td>6&nbsp;mJ</td><td>13&nbsp;mJ</td></tr>
+<tr><td>Hopping off, Wi-Fi on channel 11</td><td>96.5&nbsp;%</td><td>89.4 to 99.2</td><td>28.6&nbsp;s</td><td>83&nbsp;%</td><td>38&nbsp;%</td><td>13&nbsp;mJ</td><td>40&nbsp;mJ</td></tr>
+<tr><td>Radios at 8 dBm</td><td>96.3&nbsp;%</td><td>93.5 to 98.1</td><td>4.9&nbsp;s</td><td>100&nbsp;%</td><td>12&nbsp;%</td><td>14&nbsp;mJ</td><td>35&nbsp;mJ</td></tr>
+<tr><td>6 motors per round</td><td>90.7&nbsp;%</td><td>88.5 to 97.3</td><td>3.5&nbsp;s</td><td>100&nbsp;%</td><td>15&nbsp;%</td><td>7&nbsp;mJ</td><td>17&nbsp;mJ</td></tr>
+<tr><td>32 bits, rounds of 10 s at most</td><td>70.0&nbsp;%</td><td>46.5 to 88.1</td><td>10.0&nbsp;s</td><td>42&nbsp;%</td><td>17&nbsp;%</td><td>23&nbsp;mJ</td><td>66&nbsp;mJ</td></tr>
+<tr><td>For reference: all the recordings in one place</td><td>99.8&nbsp;%</td><td>99.6 to 100.0</td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+<!-- /results --></div>
+</div></section>
+
+<section class="wrap how" id="how">
+  <div class="text">
+    <h2>What happens in one round</h2>
+    <ol>
+      <li><strong>Broadcast the model.</strong> The server sends the shared model, cut into pieces of 80 bytes. The motors that are far from the gateway receive it from their neighbours.</li>
+      <li><strong>Train.</strong> Each motor corrects the model with the vibrations it has recorded: healthy running, and the two faults that it has already had.</li>
+      <li><strong>Send the updates.</strong> The corrections go back in whole numbers of a few bits. Each radio slot is reserved for one pair of devices, and the channel changes at every slot.</li>
+      <li><strong>Average.</strong> The server adds the mean of the updates that have arrived whole. An update with a missing piece is not used.</li>
+      <li><strong>Test.</strong> The new model is checked on 480 extracts of recordings that no motor has trained on.</li>
+    </ol>
+
+    <h2>Things to try</h2>
+    <ul>
+      <li>Click on a motor and start a fault that it has never had. After some rounds the shared model names it. The motor alone never does, because it only knows the names of its own faults.</li>
+      <li>Turn channel hopping off after some rounds. The server then broadcasts on channel 16 only, which the Wi-Fi network covers. Most motors no longer receive the model, and the shared model forgets what they know.</li>
+      <li>Then move the Wi-Fi network to channel 11. Learning starts again, but the rounds last much longer, because other links are now covered.</li>
+      <li>Choose 32 bits, then 4 bits, and compare the duration of a round. Set the longest round to 10 seconds with 32 bits: most updates no longer arrive in time. Sending updates in few bits is the subject of <a href="https://arxiv.org/abs/2509.12814">our article presented at IEEE PIMRC 2025</a>.</li>
+      <li>Raise the power of the radios. The far motors need fewer hops and the rounds are a little shorter, but each frame costs more.</li>
+      <li>Set the speed to one slot at a time and follow a single frame.</li>
+    </ul>
+
+    <h2>What is real, what is simulated</h2>
+    <p><strong>Real:</strong> the vibrations, recorded by Case Western Reserve University on a laboratory bench with damaged bearings, and all the learning, which runs in this page.</p>
+    <p><strong>Simulated:</strong> the building, the radio waves, the network and the energy. The formulas and the constants come from standards and data sheets listed below. They give the right orders of magnitude, not a prediction for a given building.</p>
+    <p>The cotton gin is a choice of setting. In a gin, an overheated bearing is not only a breakdown: the US Department of Agriculture listed it among the causes of gin fires as early as <a href="https://forgottenbooks.com/pt/download/FiresinCottonGinsandHowtoPreventThem_10890488.pdf">1929</a>.</p>
+
+    <h2 id="numbers">Numbers used</h2>
+    <div class="scroll" role="region" aria-label="Numbers used" tabindex="0"><table>
+      <thead><tr><th>Quantity</th><th>Value</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Model</td><td>32 inputs, 48 hidden units, 10 states: 2,074 weights</td><td>choice</td></tr>
+        <tr><td>Access to the radio</td><td>TSCH, slots of 10 ms, slotframe of 101 slots, 16 channels, 4 attempts per frame</td><td>IEEE 802.15.4, RFC 8180</td></tr>
+        <tr><td>Bit rate</td><td>250 kbit/s, frames of 127 bytes, of which 80 for the model</td><td>IEEE 802.15.4; 80 is an assumption</td></tr>
+        <tr><td>Attenuation</td><td>line of sight: 31.84 + 21.5 log d + 19 log f; behind machines: 18.6 + 35.7 log d + 20 log f (dB, m, GHz)</td><td>3GPP TR 38.901, indoor factory</td></tr>
+        <tr><td>Reflections</td><td>Rayleigh behind machines, Rice (7 dB) in line of sight, drawn for each channel and each round</td><td>usual model; pace is an assumption</td></tr>
+        <tr><td>Housing of a sensor</td><td>5 dB lost at each end that is fixed on a motor</td><td>assumption</td></tr>
+        <tr><td>Sensitivity</td><td>&minus;100 dBm at 250 kbit/s</td><td>nRF52840 specification</td></tr>
+        <tr><td>Wi-Fi network</td><td>20 MHz wide, on the air 30&nbsp;% of the time</td><td>assumption</td></tr>
+        <tr><td>Radio current</td><td>send 4.8, 9.6 or 14.8 mA at 0, 4 or 8 dBm; receive 4.6 mA; at 3 V</td><td>nRF52840 specification</td></tr>
+        <tr><td>Processor</td><td>52 µA per MHz at 64 MHz; 10 cycles for one multiply-and-add</td><td>nRF52840 specification; 10 is an assumption</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Limits</h2>
+    <ul>
+      <li>This bearing data set is known to be easy: a model trained on all the recordings together makes almost no mistake. Real plants are harder.</li>
+      <li>The faults were made artificially, on one type of bearing. The four loads of the bench play the part of different motors.</li>
+      <li>The energy covers the radio and the training, not the sensor, the sleep mode or the losses of the power supply.</li>
+      <li>The network manager knows the queues of all the motors at the start of each slotframe. A real one learns them with a delay.</li>
+    </ul>
+
+    <h2>Repeat it</h2>
+    <p>The page and the command line share the same code and the same random numbers:</p>
+    <pre>node run.js --bits 4 --wifi 6 --hop 1</pre>
+    <p>The learning part also exists in Python with NumPy. <a href="https://github.com/CompaoreSougrinomaWilfrid/fl-factory">The code is on GitHub.</a></p>
+
+    <h2>Sources</h2>
+    <ul>
+      <li>Case Western Reserve University, <a href="https://engineering.case.edu/bearingdatacenter">Bearing Data Center</a>, read through the <a href="https://github.com/srigas/CWRU_Bearing_NumPy">NumPy version</a> of its files.</li>
+      <li>X. Vilajosana, K. Pister, T. Watteyne, <a href="https://www.rfc-editor.org/rfc/rfc8180">Minimal IPv6 over the TSCH Mode of IEEE 802.15.4e (6TiSCH) Configuration</a>, RFC 8180, 2017.</li>
+      <li>3GPP, TR 38.901, Study on channel model for frequencies from 0.5 to 100 GHz.</li>
+      <li>Nordic Semiconductor, nRF52840 product specification.</li>
+      <li>H. B. McMahan and co-authors, <a href="https://arxiv.org/abs/1602.05629">Communication-efficient learning of deep networks from decentralized data</a>, AISTATS 2017.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="yellow">
+  <div class="wrap foot">
+    <p><strong>Wilfrid Compaoré</strong>, PhD student at Mohammed VI Polytechnic University. <a href="https://compaoresougrinomawilfrid.github.io">Website</a></p>
+    <p>Code under the MIT licence. Typefaces: B612 and STIX Two Text, under the SIL Open Font License.</p>
+  </div>
+</footer>
+
+<script src="data/bearings.js"></script>
+<script src="src/rng.js"></script>
+<script src="src/nn.js"></script>
+<script src="src/bearings.js"></script>
+<script src="src/learning.js"></script>
+<script src="src/plant.js"></script>
+<script src="src/radio.js"></script>
+<script src="src/network.js"></script>
+<script src="src/simulation.js"></script>
+<script src="ui/kit.js"></script>
+<script src="ui/page.js"></script>
+</body>
+</html>
