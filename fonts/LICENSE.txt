@@ -1,0 +1,6 @@
+Both typefaces are used under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+
+B612: Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612)
+STIX Two Text: Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts)
+
+The files are the Latin subsets distributed by Fontsource (https://fontsource.org).
