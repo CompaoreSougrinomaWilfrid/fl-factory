@@ -1,0 +1,60 @@
+/* Federated learning in a factory */
+
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; min-width: 0; }
+
+/* The building: each machine is a button, placed in metres by the script */
+.plan { position: relative; border: 3px solid var(--text); aspect-ratio: 72 / 40; }
+@media (max-width: 41rem) { .plan { aspect-ratio: 40 / 72; } }
+.plan canvas { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.machine, .gate { position: absolute; font: 400 1rem/1.2 var(--sans); color: var(--text); background: var(--wash); border: 0; border-radius: 0; margin: 0; padding: .4rem .45rem; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.machine b, .gate b { font-weight: 700; }
+.machine i, .gate i { font-style: normal; }
+.machine:hover, .gate:hover { background: var(--rule); }
+.machine[aria-pressed="true"], .gate[aria-pressed="true"] { box-shadow: inset 0 0 0 4px var(--yellow); }
+.machine:focus-visible, .gate:focus-visible { outline-offset: -5px; z-index: 2; }
+.machine.is-off { opacity: .45; }
+.machine.is-fault { background: var(--text); color: var(--page); }
+.steel { position: absolute; background: repeating-linear-gradient(45deg, var(--rule) 0 2px, transparent 2px 8px); }
+.gate { background: var(--text); color: var(--page); }
+.machine.is-fault:hover, .gate:hover { background: var(--quiet); }
+.wifi { position: absolute; font: 400 1rem/1 var(--sans); transform: translate(-50%, 1.05rem); z-index: 1; pointer-events: none; }
+/* on a middle-sized plan, only the motor that has a fault says what it thinks */
+.plan.is-mid .machine { padding: .25rem .3rem; line-height: 1.1; }
+.plan.is-mid .machine:not(.is-fault) i, .plan.is-mid .machine.is-fault b { display: none; }
+.plan.is-tall .machine, .plan.is-tall .gate { padding: .2rem .3rem; font-size: 1rem; }
+.plan.is-tall .machine i, .plan.is-tall .gate i { display: none; }
+
+.grid__head { font: 400 1rem/1.4 var(--sans); min-height: 2.8em; }
+@media (min-width: 52rem) { .grid__head { min-height: 1.4em; } }
+.grid__head b { margin-right: .6rem; font-variant-numeric: tabular-nums; }
+.grid canvas { margin-top: .5rem; min-height: 8rem; }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; margin-top: .6rem; font: 400 1rem/1.4 var(--sans); }
+.legend li::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; background: var(--text); }
+.legend .is-lost::before { background: var(--yellow); }
+.legend .is-wifi::before { background: var(--rule); }
+
+.inside select { display: block; width: 100%; margin-top: .55rem; font: 400 1rem/1.3 var(--sans); color: var(--text); background: var(--page); border: 2px solid var(--text); border-radius: 0; padding: .5rem .5rem .42rem; }
+.inside label { display: block; font: 700 1.0625rem/1.3 var(--sans); }
+.says { width: 100%; }
+.says + p { margin-top: .5rem; }
+.pieces + p { margin-top: .5rem; }
+.says td, .says th { padding: .3rem .6rem .22rem 0; border: 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+.says td:last-child { text-align: right; padding-right: 0; }
+.says tr.is-right { background: var(--yellow); color: var(--ink); }
+.says tr.is-right td:first-child { padding-left: .4rem; }
+.says tr.is-right td:last-child { padding-right: .4rem; }
+.pieces { display: grid; grid-template-columns: 5.4rem 1fr; gap: .4rem .5rem; font: 400 1rem/1.2 var(--sans); align-items: center; }
+.pieces canvas { margin: 0; }
+.pieces--wide { grid-template-columns: 1fr 140px; }
+
+.say { font-size: 1.1875rem; min-height: 4.6em; max-width: 60rem; }
+@media (min-width: 52rem) { .say { min-height: 3.1em; } }
+@media (min-width: 22.01rem) and (max-width: 40rem) { .keys span { padding-inline: .35rem; } }
+
+.level { margin-top: .5rem; }
+.tail { padding-block: 1.25rem 3rem; }
+.tail p { max-width: 44rem; margin-top: .6rem; }
+.tail table { margin-top: 1rem; }
+.tail td, .tail th { border-color: var(--rule); }
+.tail thead th { border-color: var(--ink); }
+.how { padding-block: 3rem 4rem; }

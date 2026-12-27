@@ -1,0 +1,129 @@
+/* Shared look of the three demonstrations. Same palette as the personal site, taken from a lab multimeter:
+   yellow is the housing, lcd the glass, ink a segment that is on, ghost a segment that is off,
+   probe red the measured signal and nothing else. Everything is square and moves in steps. */
+
+@font-face { font-family: "B612"; src: url("../fonts/b612-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "B612"; src: url("../fonts/b612-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "STIX Two Text"; src: url("../fonts/stix-two-text.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+/* Stand-ins with the same proportions, so that nothing moves when the real typefaces arrive */
+@font-face { font-family: "B612 wait"; src: local("Arial"), local("Liberation Sans"); font-weight: 400; size-adjust: 109.2%; ascent-override: 88.3%; descent-override: 22.9%; line-gap-override: 0%; }
+@font-face { font-family: "B612 wait"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); font-weight: 700; size-adjust: 101.6%; ascent-override: 95%; descent-override: 24.6%; line-gap-override: 0%; }
+@font-face { font-family: "B612 wait, Android"; src: local("Roboto"); font-weight: 400; size-adjust: 109.5%; ascent-override: 88.1%; descent-override: 22.8%; line-gap-override: 0%; }
+@font-face { font-family: "B612 wait, Android"; src: local("Roboto Bold"), local("Roboto-Bold"); font-weight: 700; size-adjust: 108.1%; ascent-override: 89.3%; descent-override: 23.1%; line-gap-override: 0%; }
+@font-face { font-family: "STIX wait"; src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"); size-adjust: 105.5%; ascent-override: 72.3%; descent-override: 22.6%; line-gap-override: 23.7%; }
+
+:root {
+  --yellow: #F6C719; --deep: #E9AE07; --ink: #18211D; --lcd: #EDF0E8; --ghost: #C5CEBC; --slate: #4B5750; --probe: #C4281C;
+  --page: var(--lcd); --text: var(--ink); --quiet: var(--slate); --rule: var(--ghost); --wash: #DFE5D8;
+  --body: var(--ink); --glass: var(--lcd); --off: var(--ghost);
+  --sans: "B612", "B612 wait", "B612 wait, Android", "Segoe UI", system-ui, sans-serif; --serif: "STIX Two Text", "STIX wait", Georgia, serif; --mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --gap: clamp(1rem, 2.4vw, 2rem);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page: #161D1A; --text: #E3E8DD; --quiet: #A7B2A9; --rule: #37433C; --wash: #1F2824; --body: #0B100E; --off: #37433C; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--yellow); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: rgb(24 33 29 / .16); }
+body { margin: 0; background: var(--page); color: var(--text); font: 400 1.0625rem/1.55 var(--serif); isolation: isolate; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, pre, fieldset { margin: 0; padding: 0; }
+h1, h2, h3, button, input, select, legend, label, th, summary { font-family: var(--sans); }
+h1, h2, h3 { font-weight: 700; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(1.875rem, 3.6vw, 3rem); letter-spacing: -.02em; word-spacing: -.06em; }
+h2 { font-size: clamp(1.375rem, 2.1vw, 1.75rem); letter-spacing: -.01em; }
+h3 { font-size: 1.0625rem; line-height: 1.3; }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 3px; }
+canvas { display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.yellow :focus-visible { outline-color: var(--ink); }
+.seen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 9; background: var(--ink); color: var(--yellow); padding: .75rem 1rem; font-family: var(--sans); }
+.skip:focus { top: 1rem; }
+.wrap { max-width: 92rem; margin-inline: auto; padding-inline: var(--gap); }
+.num { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+
+/* The yellow housing: title, results, footer */
+.yellow { background: var(--yellow); color: var(--ink); --text: var(--ink); --quiet: var(--ink); --rule: rgb(24 33 29 / .35); --wash: var(--deep); color-scheme: light; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.75rem; padding-block: 1.1rem .4rem; font: 400 1rem/1.4 var(--sans); }
+.top a { text-decoration: none; padding-block: .35rem; }
+.top a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+.top__name { font-weight: 700; margin-right: auto; }
+@media (max-width: 40rem) { .top__name { flex-basis: 100%; } }
+.intro { display: grid; gap: 1rem var(--gap); padding-block: 1.1rem 2rem; }
+.intro p { max-width: 38rem; font-size: 1.1875rem; line-height: 1.5; }
+@media (min-width: 62rem) { .intro { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: end; } }
+
+/* Buttons and rows of keys, as on an instrument */
+.btn { display: inline-block; font: 700 1rem/1.2 var(--sans); background: var(--text); color: var(--page); border: 2px solid var(--text); border-radius: 0; padding: .72rem 1.05rem .66rem; cursor: pointer; text-decoration: none; }
+.yellow .btn { color: var(--yellow); }
+.btn--line { background: none; color: var(--text); }
+.yellow .btn--line { color: var(--ink); }
+.btn:hover { background: var(--page); color: var(--text); }
+.btn--line:hover { background: var(--text); color: var(--page); }
+.yellow .btn:hover { background: var(--yellow); color: var(--ink); }
+.yellow .btn--line:hover { background: var(--ink); color: var(--yellow); }
+.btn:disabled { opacity: .45; cursor: default; }
+.keys { border: 0; min-width: 0; }
+.keys legend { font-size: 1rem; line-height: 1.35; margin-bottom: .45rem; padding: 0; }
+.keys__row { display: flex; }
+.keys label { position: relative; flex: 1 1 auto; margin-left: -2px; }
+.keys label:first-child { margin-left: 0; }
+.keys input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.keys span { display: block; text-align: center; border: 2px solid var(--text); padding: .5rem .6rem .42rem; min-width: 2.6rem; white-space: nowrap; font-size: 1rem; line-height: 1.25; }
+@media (max-width: 22rem) { .keys span { padding-inline: .15rem; min-width: 0; } }
+.keys input:checked + span { background: var(--text); color: var(--page); font-weight: 700; }
+.yellow .keys input:checked + span { color: var(--yellow); }
+.keys input:hover + span { background: var(--wash); }
+.keys input:checked:hover + span { background: var(--text); }
+.keys input:focus-visible + span { outline: 3px solid var(--text); outline-offset: 3px; z-index: 1; }
+
+/* The bench: stage, desk and settings on the left, the panel "inside" on the right. On small screens the panel comes before the settings. */
+.bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); padding-block: var(--gap); }
+.bench > .settings { border-top: 1px solid var(--rule); padding-top: 1.1rem; }
+.inside { border-left: 2px solid var(--text); padding-left: var(--gap); min-width: 0; }
+.inside h2 { font-size: 1.375rem; }
+.inside__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.inside__top .btn { padding: .45rem .7rem .4rem; }
+.inside section { margin-top: 1.15rem; }
+.inside h3 { margin-bottom: .3rem; }
+.inside p { line-height: 1.45; }
+.inside canvas { margin-top: .5rem; max-width: 100%; }
+@media (min-width: 70rem) { .bench { grid-template-columns: minmax(0, 1fr) 21.5rem; grid-template-rows: auto auto 1fr; } .bench > .settings { align-content: flex-start; } .inside { grid-column: 2; grid-row: 1 / 4; } }
+@media (max-width: 69.99rem) { .inside { border-left: 0; border-top: 2px solid var(--text); padding: var(--gap) 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem var(--gap); } .inside h2, .inside .inside__top { grid-column: 1 / -1; } .inside section { margin-top: 0; } }
+
+/* The driving desk under each stage */
+.drive { display: grid; gap: 1rem var(--gap); align-content: start; }
+.drive .keys { display: flex; align-items: center; gap: .75rem; }
+.drive .keys legend { float: left; margin: 0; }
+.drive__keys { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; }
+.steps { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 2px solid var(--text); font: 400 1rem/1.25 var(--sans); }
+.steps li { padding: .6rem .7rem .5rem; position: relative; }
+.steps li + li { border-left: 2px solid var(--text); }
+.steps li.is-on { background: var(--yellow); color: var(--ink); font-weight: 700; }
+.steps li.is-done { background: var(--wash); }
+@media (max-width: 52rem) { .steps { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps li + li { border-left: 0; } .steps li { border-bottom: 1px solid var(--rule); } }
+.settings { display: flex; flex-wrap: wrap; gap: 1.1rem var(--gap); align-items: flex-end; }
+@media (max-width: 40rem) { .settings > * { flex: 1 1 100%; } }
+
+/* Reading matter */
+.text { max-width: 44rem; }
+.text > * + * { margin-top: 1rem; }
+.text h2 { margin-top: 2.75rem; }
+.text h2:first-child { margin-top: 0; }
+.text h3 { margin-top: 1.75rem; }
+.text ul, .text ol { padding-left: 1.25rem; }
+.text li + li { margin-top: .35rem; }
+.text code, .text pre { font-family: var(--mono); font-size: .9em; }
+.text pre { background: var(--wash); padding: .9rem 1rem; overflow-x: auto; line-height: 1.5; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font: 400 1rem/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem 1.25rem .45rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { border-bottom: 2px solid var(--text); }
+.quiet { color: var(--quiet); }
+.foot { padding-block: 2.25rem 2.5rem; font: 400 1rem/1.6 var(--sans); }
+.foot p + p { margin-top: .35rem; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
